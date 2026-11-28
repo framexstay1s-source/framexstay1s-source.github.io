@@ -1,0 +1,104 @@
+@font-face {
+  font-family: "Pricedown";
+  src: url("pricedown.woff2") format("woff2"),
+       url("pricedown.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+.gta6-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.65s ease;
+  background: #090612;
+}
+
+html.gta6-theme .gta6-bg {
+  opacity: 1;
+}
+
+html.gta6-theme body.profile-hidden .gta6-bg {
+  opacity: 0;
+}
+
+.gta6-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 95% at 50% 0%, rgba(255, 94, 184, 0.14) 0%, transparent 60%),
+    linear-gradient(180deg, rgba(7, 6, 16, 0.24) 0%, rgba(7, 6, 16, 0.52) 100%);
+  pointer-events: none;
+}
+
+.gta6-slide {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transform: scale(1.03);
+  transition: opacity 1.5s ease-in-out, transform 8.5s ease-out;
+  will-change: opacity, transform;
+}
+
+.gta6-slide.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+html.gta6-theme {
+  background: #090612;
+}
+
+html.gta6-theme body {
+  background: transparent;
+}
+
+html.gta6-theme .bg {
+  background: transparent !important;
+}
+
+html.gta6-theme .bg .blob {
+  opacity: 0.16;
+}
+
+html.gta6-theme .glass {
+  background: linear-gradient(150deg, rgba(16, 12, 28, 0.56), rgba(16, 12, 28, 0.36) 48%, rgba(26, 16, 42, 0.48));
+  border-color: rgba(255, 182, 230, 0.30);
+  box-shadow: 0 26px 64px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.36), inset 0 -1px 0 rgba(255, 120, 200, 0.10);
+}
+
+html.gta6-theme .nick,
+html.gta6-theme .nick-font {
+  font-family: "Pricedown", Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.9px;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.85), 0 0 14px rgba(255, 105, 195, 0.32);
+}
+
+html.gta6-theme .nick {
+  font-size: 19px;
+  line-height: 1.1;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+html.gta6-theme .tag.nick-font {
+  font-size: 16.5px;
+  line-height: 1;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  color: #ffffff;
+}
+
+html.gta6-theme .item .nick-font {
+  font-size: 21px;
+  line-height: 1.15;
+  color: #ffffff;
+}
