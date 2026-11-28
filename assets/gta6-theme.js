@@ -1,6 +1,7 @@
 (function () {
   const STORAGE_KEY = 'gta6_theme';
-  const CODE = ['g', 't', 'a', '6'];
+  const ENABLE_CODE = ['g', 't', 'a', '6'];
+  const DISABLE_CODE = ['p', 's', '5'];
 
   const scriptEl = document.currentScript;
   const scriptSrc = scriptEl ? scriptEl.getAttribute('src') || '' : '';
@@ -17,9 +18,26 @@
   ];
 
   let mounted = false;
+  let slideTimer = null;
+  let stepSlide = null;
+
+  function startSlideshow() {
+    if (slideTimer || !stepSlide) return;
+    slideTimer = setInterval(stepSlide, 8000);
+  }
+
+  function stopSlideshow() {
+    if (slideTimer) {
+      clearInterval(slideTimer);
+      slideTimer = null;
+    }
+  }
 
   function mountBackground() {
-    if (mounted) return;
+    if (mounted) {
+      startSlideshow();
+      return;
+    }
     if (!document.body) {
       document.addEventListener('DOMContentLoaded', mountBackground, { once: true });
       return;
@@ -45,11 +63,12 @@
     let activeSlide = slideA;
     let idleSlide = slideB;
 
-    setInterval(() => {
+    stepSlide = () => {
       const nextIdx = (currentIdx + 1) % IMAGES.length;
       const nextUrl = IMAGES[nextIdx];
       const preloader = new Image();
       preloader.onload = () => {
+        if (!document.documentElement.classList.contains('gta6-theme')) return;
         currentIdx = nextIdx;
         idleSlide.style.backgroundImage = 'url("' + nextUrl + '")';
         idleSlide.classList.add('is-active');
@@ -59,7 +78,9 @@
         idleSlide = tmp;
       };
       preloader.src = nextUrl;
-    }, 8000);
+    };
+
+    startSlideshow();
   }
 
   function activateTheme() {
@@ -71,6 +92,14 @@
     document.documentElement.classList.add('gta6-theme');
   }
 
+  function deactivateTheme() {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (e) {}
+    stopSlideshow();
+    document.documentElement.classList.remove('gta6-theme');
+  }
+
   try {
     if (localStorage.getItem(STORAGE_KEY) === '1') {
       document.documentElement.classList.add('gta6-theme');
@@ -79,6 +108,7 @@
   } catch (e) {}
 
   const IGNORED_KEYS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Tab']);
+  const MAX_LEN = Math.max(ENABLE_CODE.length, DISABLE_CODE.length);
   const buf = [];
 
   function normalizeKey(e) {
@@ -86,16 +116,31 @@
     if (e.code === 'KeyT') return 't';
     if (e.code === 'KeyA') return 'a';
     if (e.code === 'Digit6' || e.code === 'Numpad6') return '6';
+    if (e.code === 'KeyP') return 'p';
+    if (e.code === 'KeyS') return 's';
+    if (e.code === 'Digit5' || e.code === 'Numpad5') return '5';
     return (e.key || '').toLowerCase();
+  }
+
+  function endsWithCode(arr, code) {
+    if (arr.length < code.length) return false;
+    const offset = arr.length - code.length;
+    for (let i = 0; i < code.length; i++) {
+      if (arr[offset + i] !== code[i]) return false;
+    }
+    return true;
   }
 
   document.addEventListener('keydown', (e) => {
     if (IGNORED_KEYS.has(e.key) || e.key === ' ') return;
     buf.push(normalizeKey(e));
-    if (buf.length > CODE.length) buf.shift();
-    if (buf.length === CODE.length && buf.every((k, i) => k === CODE[i])) {
+    if (buf.length > MAX_LEN) buf.shift();
+    if (endsWithCode(buf, ENABLE_CODE)) {
       buf.length = 0;
       activateTheme();
+    } else if (endsWithCode(buf, DISABLE_CODE)) {
+      buf.length = 0;
+      deactivateTheme();
     }
   });
 })();
