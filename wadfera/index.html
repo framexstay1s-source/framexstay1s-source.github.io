@@ -107,6 +107,8 @@
       .back-button { top: 12px; left: 12px; padding: 10px 14px; font-size: 13px; }
     }
   </style>
+  <script>try{if(localStorage.getItem('gta6_theme')==='1')document.documentElement.classList.add('gta6-theme');}catch(e){}</script>
+  <link rel="stylesheet" href="../assets/gta6-theme.css">
 </head>
 <body>
   <div class="bg" aria-hidden="true">
@@ -121,16 +123,16 @@
       <div>
         <h1>Артём<br><span class="role">Директор</span></h1>
         <p class="small">Небольшая биография: основная информация, ники, любимые фильмы, книги и игры.</p>
-        <div class="tags"><span class="tag">wadfera</span><span class="tag">Minecraft</span><span class="tag">The Forest</span></div>
+        <div class="tags"><span class="tag nick-font">wadfera</span><span class="tag">Minecraft</span><span class="tag">The Forest</span></div>
       </div>
     </div>
     <div class="info">
       <div class="item"><div class="iname">Возраст</div><div class="text">14 лет</div></div>
       <div class="item"><div class="iname">Дата рождения</div><div class="text">25.04.2012</div></div>
-      <div class="item"><div class="iname">Ник в Minecraft</div><div class="text">wadfera</div></div>
+      <div class="item"><div class="iname">Ник в Minecraft</div><div class="text nick-font">wadfera</div></div>
       <div class="item" id="discordSync" role="button" tabindex="0" title="Нажми, чтобы скопировать ник">
         <div class="iname">Ник в Discord</div>
-        <div class="text">mrwadfera <span class="copy-hint">⧉ копировать</span></div>
+        <div class="text"><span class="nick-font">mrwadfera</span> <span class="copy-hint">⧉ копировать</span></div>
       </div>
       <div class="item"><div class="iname">Дата прихода в команду</div><div class="text">10.02.2025</div></div>
       <div class="item"><div class="iname">Должность в команде</div><div class="text">Директор</div></div>
@@ -172,6 +174,7 @@
       dsItem.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); copyNick(); } });
     }
   </script>
+  <script src="../assets/gta6-theme.js" data-start="2"></script>
 
 </body>
 </html>
