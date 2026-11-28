@@ -1,7 +1,5 @@
 (function () {
   const STORAGE_KEY = 'gta6_theme';
-  const ENABLE_CODE = ['g', 't', 'a', '6'];
-  const DISABLE_CODE = ['p', 's', '5'];
 
   const scriptEl = document.currentScript;
   const scriptSrc = scriptEl ? scriptEl.getAttribute('src') || '' : '';
@@ -17,8 +15,9 @@
     assetsBase + 'gta6-6.jpg'
   ];
 
-  let mounted = false;
+  let wrapEl = null;
   let slideTimer = null;
+  let removeTimer = null;
   let stepSlide = null;
 
   function startSlideshow() {
@@ -34,7 +33,11 @@
   }
 
   function mountBackground() {
-    if (mounted) {
+    if (removeTimer) {
+      clearTimeout(removeTimer);
+      removeTimer = null;
+    }
+    if (wrapEl && wrapEl.isConnected) {
       startSlideshow();
       return;
     }
@@ -42,7 +45,6 @@
       document.addEventListener('DOMContentLoaded', mountBackground, { once: true });
       return;
     }
-    mounted = true;
 
     const wrap = document.createElement('div');
     wrap.className = 'gta6-bg';
@@ -59,6 +61,7 @@
     wrap.appendChild(slideA);
     wrap.appendChild(slideB);
     document.body.insertBefore(wrap, document.body.firstChild);
+    wrapEl = wrap;
 
     let activeSlide = slideA;
     let idleSlide = slideB;
@@ -98,6 +101,17 @@
     } catch (e) {}
     stopSlideshow();
     document.documentElement.classList.remove('gta6-theme');
+    if (wrapEl) {
+      const target = wrapEl;
+      if (removeTimer) clearTimeout(removeTimer);
+      removeTimer = setTimeout(() => {
+        if (!document.documentElement.classList.contains('gta6-theme') && target.isConnected) {
+          target.remove();
+          if (wrapEl === target) wrapEl = null;
+        }
+        removeTimer = null;
+      }, 700);
+    }
   }
 
   try {
@@ -107,40 +121,60 @@
     }
   } catch (e) {}
 
-  const IGNORED_KEYS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Tab']);
-  const MAX_LEN = Math.max(ENABLE_CODE.length, DISABLE_CODE.length);
-  const buf = [];
+  const IGNORED_KEYS = new Set([
+    'Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Tab',
+    ' ', '"', "'", '«', '»'
+  ]);
 
-  function normalizeKey(e) {
-    if (e.code === 'KeyG') return 'g';
-    if (e.code === 'KeyT') return 't';
-    if (e.code === 'KeyA') return 'a';
-    if (e.code === 'Digit6' || e.code === 'Numpad6') return '6';
-    if (e.code === 'KeyP') return 'p';
-    if (e.code === 'KeyS') return 's';
-    if (e.code === 'Digit5' || e.code === 'Numpad5') return '5';
-    return (e.key || '').toLowerCase();
+  const ENABLE_CODES = ['KeyG', 'KeyT', 'KeyA', 'Digit6'];
+  const DISABLE_CODES = ['KeyP', 'KeyS', 'Digit5'];
+  const ENABLE_CHARS_EN = ['g', 't', 'a', '6'];
+  const ENABLE_CHARS_RU = ['г', 'т', 'а', '6'];
+  const DISABLE_CHARS_EN = ['p', 's', '5'];
+  const DISABLE_CHARS_RU = ['п', 'с', '5'];
+
+  const codeBuf = [];
+  const charBuf = [];
+
+  function normalizeCode(code) {
+    if (code === 'Numpad6') return 'Digit6';
+    if (code === 'Numpad5') return 'Digit5';
+    return code || '';
   }
 
-  function endsWithCode(arr, code) {
-    if (arr.length < code.length) return false;
-    const offset = arr.length - code.length;
-    for (let i = 0; i < code.length; i++) {
-      if (arr[offset + i] !== code[i]) return false;
+  function endsWithSeq(arr, seq) {
+    if (arr.length < seq.length) return false;
+    const offset = arr.length - seq.length;
+    for (let i = 0; i < seq.length; i++) {
+      if (arr[offset + i] !== seq[i]) return false;
     }
     return true;
   }
 
-  document.addEventListener('keydown', (e) => {
-    if (IGNORED_KEYS.has(e.key) || e.key === ' ') return;
-    buf.push(normalizeKey(e));
-    if (buf.length > MAX_LEN) buf.shift();
-    if (endsWithCode(buf, ENABLE_CODE)) {
-      buf.length = 0;
+  window.addEventListener('keydown', (e) => {
+    if (IGNORED_KEYS.has(e.key)) return;
+
+    codeBuf.push(normalizeCode(e.code));
+    charBuf.push((e.key || '').toLowerCase());
+    if (codeBuf.length > 4) codeBuf.shift();
+    if (charBuf.length > 4) charBuf.shift();
+
+    if (
+      endsWithSeq(codeBuf, ENABLE_CODES) ||
+      endsWithSeq(charBuf, ENABLE_CHARS_EN) ||
+      endsWithSeq(charBuf, ENABLE_CHARS_RU)
+    ) {
+      codeBuf.length = 0;
+      charBuf.length = 0;
       activateTheme();
-    } else if (endsWithCode(buf, DISABLE_CODE)) {
-      buf.length = 0;
+    } else if (
+      endsWithSeq(codeBuf, DISABLE_CODES) ||
+      endsWithSeq(charBuf, DISABLE_CHARS_EN) ||
+      endsWithSeq(charBuf, DISABLE_CHARS_RU)
+    ) {
+      codeBuf.length = 0;
+      charBuf.length = 0;
       deactivateTheme();
     }
-  });
+  }, true);
 })();
