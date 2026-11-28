@@ -62,7 +62,7 @@
       background: linear-gradient(135deg, var(--a1), var(--a2));
       box-shadow: 0 14px 32px rgba(0,0,0,.42), 0 0 26px var(--glow);
     }
-    .avatar-box img { width: 100%; height: 100%; object-fit: cover; border-radius: 27px; display: block; border: 4px solid rgba(8,10,18,.9); cursor: pointer; }
+    .avatar-box img { width: 100%; height: 100%; object-fit: cover; border-radius: 27px; display: block; border: 4px solid rgba(8,10,18,.9); }
     h1 { font-size: 50px; line-height: .98; margin-bottom: 12px; font-weight: 800; letter-spacing: -1.6px; }
     h1 .role {
       display: inline-block;
@@ -117,7 +117,7 @@
 
   <div class="card glass">
     <div class="top">
-      <div class="avatar-box"><img src="../assets/andrey-avatar.jpg" alt="Аватар Андрея" title="Попробуй 5 раз 🤫"></div>
+      <div class="avatar-box"><img src="../assets/andrey-avatar.jpg" alt="Аватар Андрея"></div>
       <div>
         <h1>Андрей<br><span class="role">Генеральный директор</span></h1>
         <p class="small">Небольшая биография: основная информация, ники, любимые фильмы, книги и игры.</p>
@@ -157,50 +157,6 @@
       requestAnimationFrame(() => { t.style.opacity = '1'; t.style.transform = 'translateX(-50%) translateY(0)'; });
       clearTimeout(t._h);
       t._h = setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateX(-50%) translateY(20px)'; }, 2600);
-    }
-
-    function confettiBurst() {
-      const cv = document.createElement('canvas');
-      cv.width = innerWidth; cv.height = innerHeight;
-      cv.style.cssText = 'position:fixed;inset:0;z-index:200;pointer-events:none;';
-      document.body.appendChild(cv);
-      const ctx = cv.getContext('2d');
-      const colors = ['#9fd0ff', '#ffc39f', '#ffb1e8', '#cbb2ff', '#ffffff'];
-      const ps = Array.from({ length: 150 }, () => ({
-        x: innerWidth / 2, y: innerHeight / 2.2,
-        vx: (Math.random() - .5) * 14, vy: -Math.random() * 13 - 3,
-        s: Math.random() * 8 + 4, c: colors[(Math.random() * colors.length) | 0],
-        r: Math.random() * Math.PI, vr: (Math.random() - .5) * .3
-      }));
-      let t = 0;
-      (function tick() {
-        t++;
-        ctx.clearRect(0, 0, cv.width, cv.height);
-        let alive = false;
-        for (const p of ps) {
-          p.vy += .35; p.x += p.vx; p.y += p.vy; p.r += p.vr;
-          if (p.y < cv.height + 20) alive = true;
-          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
-          ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * .6);
-          ctx.restore();
-        }
-        if (alive && t < 240) requestAnimationFrame(tick); else cv.remove();
-      })();
-    }
-
-    // 5 кликов по аватару = прикол
-    let avatarClicks = 0;
-    const LOL = ['Генеральный директор на связи 📋', 'Хоккей — это жизнь 🏒', 'Миссия выполнена 💅'];
-    const avatarImg = document.querySelector('.avatar-box img');
-    if (avatarImg) {
-      avatarImg.addEventListener('click', () => {
-        avatarClicks++;
-        if (avatarClicks >= 5) {
-          avatarClicks = 0;
-          confettiBurst();
-          showToast(LOL[(Math.random() * LOL.length) | 0]);
-        }
-      });
     }
 
     // Клик по Discord-нику = скопировать
