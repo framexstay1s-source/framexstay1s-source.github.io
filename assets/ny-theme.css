@@ -1,0 +1,140 @@
+/* ============================================================
+   New Year decorations — assets/ny-theme.css
+   Loaded on every page together with ny-theme.js.
+   Adds falling snow, a string of lights along the top,
+   a festive greeting + New Year countdown inside the card,
+   and a toggle button. Fully independent of the GTA6 theme,
+   and it degrades gracefully (pointer-events: none, reduced-motion).
+   ============================================================ */
+
+/* When decorations are disabled we make sure nothing shows. */
+html.ny-off .ny-snow,
+html.ny-off .ny-garland { display: none !important; }
+
+/* ---------- Snow ---------- */
+.ny-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  pointer-events: none;
+  overflow: hidden;
+}
+.ny-flake {
+  position: absolute;
+  top: -24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #ffffff 0%, rgba(255,255,255,.9) 42%, rgba(196,222,255,.22) 100%);
+  box-shadow: 0 0 7px rgba(190,215,255,.75);
+  animation-name: ny-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+@keyframes ny-fall {
+  0%   { transform: translate3d(0, -10vh, 0) rotate(0deg); }
+  100% { transform: translate3d(var(--nx, 24px), 112vh, 0) rotate(360deg); }
+}
+
+/* ---------- Garland of lights ---------- */
+.ny-garland {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 44px;
+  z-index: 60;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-around;
+}
+.ny-garland::before {
+  content: "";
+  position: absolute;
+  top: 5px; left: 2%; right: 2%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.30) 12%, rgba(255,255,255,.12) 50%, rgba(255,255,255,.30) 88%, transparent);
+}
+.ny-bulb {
+  position: relative;
+  width: 12px; height: 12px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 10px 2px currentColor, 0 0 22px 4px currentColor;
+  animation: ny-twinkle 1.8s ease-in-out infinite;
+}
+@keyframes ny-twinkle {
+  0%, 100% { opacity: 1;   filter: brightness(1.15); }
+  50%      { opacity: .42; filter: brightness(.7); }
+}
+
+/* ---------- Toggle button ---------- */
+.ny-toggle {
+  position: fixed;
+  right: 18px; bottom: 18px;
+  z-index: 61;
+  width: 48px; height: 48px;
+  border: 1px solid rgba(255,255,255,.3);
+  border-radius: 50%;
+  background: linear-gradient(150deg, rgba(255,255,255,.2), rgba(255,255,255,.06)), rgba(12,16,30,.72);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  color: #fff; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; line-height: 1;
+  box-shadow: 0 14px 32px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.35);
+  transition: transform .2s ease, box-shadow .2s ease, opacity .2s ease;
+}
+.ny-toggle:hover { transform: scale(1.08) rotate(18deg); box-shadow: 0 18px 40px rgba(0,0,0,.55), 0 0 22px rgba(140,200,255,.3), inset 0 1px 0 rgba(255,255,255,.4); }
+.ny-toggle:active { transform: scale(.94); }
+html.ny-off .ny-toggle { opacity: .78; }
+
+/* ---------- Greeting (injected at top of the card) ---------- */
+.ny-greeting {
+  position: relative;
+  text-align: center;
+  margin: 2px 0 22px;
+  padding: 14px 18px;
+  border-radius: 24px;
+  border: 1px solid rgba(255,210,120,.28);
+  background: linear-gradient(150deg, rgba(255,225,150,.12), rgba(255,120,140,.06) 55%, rgba(120,180,255,.08));
+  overflow: hidden;
+}
+.ny-greeting::before {
+  content: "";
+  position: absolute; inset: 0;
+  background: radial-gradient(120% 120% at 50% -20%, rgba(255,220,140,.18), transparent 60%);
+  pointer-events: none;
+}
+.ny-greeting h2 {
+  position: relative;
+  font-size: 26px; font-weight: 800; letter-spacing: -.5px; line-height: 1.12;
+  background: linear-gradient(100deg, #fff 0%, #ffd76b 45%, #ff8fa6 75%, #8fb8ff 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  margin-bottom: 10px;
+}
+.ny-greeting .ny-count {
+  position: relative;
+  display: inline-flex; align-items: center; gap: 8px;
+  flex-wrap: wrap; justify-content: center;
+  font-size: 13.5px; font-weight: 700; color: rgba(255,255,255,.78);
+}
+.ny-greeting .ny-count .ny-unit {
+  display: inline-flex; flex-direction: column; align-items: center;
+  min-width: 48px; padding: 6px 8px; border-radius: 12px;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16);
+}
+.ny-greeting .ny-count .ny-num { font-size: 19px; font-weight: 800; color: #fff; line-height: 1; }
+.ny-greeting .ny-count .ny-lab { font-size: 10px; text-transform: uppercase; letter-spacing: .6px; color: rgba(255,255,255,.55); margin-top: 3px; }
+.ny-greeting .ny-count .ny-sep { font-size: 18px; color: rgba(255,255,255,.4); }
+
+@media (max-width: 560px) {
+  .ny-greeting { margin-bottom: 18px; padding: 12px 12px; }
+  .ny-greeting h2 { font-size: 20px; }
+  .ny-greeting .ny-count .ny-unit { min-width: 40px; padding: 5px 6px; }
+  .ny-greeting .ny-count .ny-num { font-size: 16px; }
+  .ny-greeting .ny-count .ny-sep { font-size: 15px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-flake, .ny-bulb { animation: none !important; }
+  .ny-bulb { opacity: .9; }
+}
